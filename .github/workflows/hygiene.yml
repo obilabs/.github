@@ -18,6 +18,14 @@
 #   1. gitleaks secret scan (honours a repo .gitleaks.toml)
 #   2. commit identity + AI co-author trailer check
 #   3. absolute user-home paths in added lines (mirrors tooling/git-hooks)
+#
+# Opt-in shared vocabulary check (VOCABULARY.md): turn it on once the repo's
+# rename pull request has landed. It fails when a tracked file uses a name the
+# vocabulary has replaced.
+#     jobs:
+#       hygiene:
+#         uses: obilabs/.github/.github/workflows/hygiene.yml@main
+#         with: { vocabulary: true }
 name: Hygiene (reusable)
 
 on:
@@ -31,6 +39,13 @@ on:
           (or through a direct push) is still found.
         type: string
         default: range
+      vocabulary:
+        description: >-
+          Also run the shared vocabulary check (tooling/check-vocabulary.sh):
+          fail when a tracked file uses a name VOCABULARY.md has replaced. Off
+          by default; turn it on after the repo's rename pull request lands.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -200,3 +215,29 @@ jobs:
           if [ -s "$tmp/hits" ]; then fail=1; else echo "No absolute user-home paths in added lines."; fi
           rm -rf "$tmp"
           exit "$fail"
+
+  vocabulary:
+    name: Shared vocabulary
+    if: ${{ inputs.vocabulary && inputs.scan != 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Checkout the shared vocabulary
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: obilabs/.github
+          ref: main
+          path: .obilabs-vocabulary
+          persist-credentials: false
+
+      - name: Check for replaced names
+        run: |
+          set -eu
+          # The shared checkout is untracked here, so the check never reads it.
+          sh .obilabs-vocabulary/tooling/check-vocabulary.sh \
+            --list .obilabs-vocabulary/vocabulary/replaced-names.txt --dir .
