@@ -85,7 +85,8 @@ jobs:
           printf 'my_reports_to_id_x = 1\n' >"$root/r/c.py"  # vocabulary-allow
           git -C "$root/r" add .
           rc=0
-          out=$(sh tooling/check-vocabulary.sh --dir "$root/r" 2>&1) || rc=$?
+          # Plain output, not GitHub annotations, so the lines can be asserted.
+          out=$(GITHUB_ACTIONS= sh tooling/check-vocabulary.sh --dir "$root/r" 2>&1) || rc=$?
           echo "$out"
           [ "$rc" -eq 1 ] || { echo "FAIL want exit 1, got $rc"; exit 1; }
           echo "$out" | grep -q "a.sql:1: 'reports_to_id' -> manager_id" || { echo "FAIL hit not reported"; exit 1; }  # vocabulary-allow
