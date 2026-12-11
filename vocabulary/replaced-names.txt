@@ -1,0 +1,192 @@
+# Replaced names: the machine-readable half of VOCABULARY.md.
+#
+# tooling/check-vocabulary.sh reads this file. A repository that has opted in
+# fails CI when one of its tracked code, SQL or UI files uses an old name below
+# as a whole word (case-sensitive). The check skips docs, CHANGELOG/UPGRADING
+# and the vocabulary files themselves.
+#
+# Format: one replaced name per line, then the name that replaces it.
+#   <old-name>  <new name, or a short instruction>
+# Blank lines and lines starting with # are ignored. The old name is a single
+# token with no spaces. Everything after it is the replacement text shown in the
+# error message.
+#
+# Only names distinctive enough to match as whole words are listed. Common
+# words that were also replaced (state, zip, title, type, phone, ...) are listed
+# at the end as comments: a reviewer catches those, not grep.
+#
+# Quoting a legacy name on purpose (an upstream API field, a migration that
+# renames the old column): put `vocabulary-allow` in a comment on that line.
+
+# --- Manager ---------------------------------------------------------------
+reports_to_id                manager_id
+reporting_manager_id         manager_id
+reportingManagerId           manager_id
+managerId                    manager_id
+
+# --- Department and department head -----------------------------------------
+department_legacy            department_id
+departmentId                 department_id
+parent_department_id         parent_id
+parentDepartmentId           parent_id
+head_contact_id              head_id
+
+# --- Job title, employment type, cost center ----------------------------------
+job_title                    job_title_id (display it as job_title_name)
+jobTitle                     job_title_id (display it as job_title_name)
+jobTitleId                   job_title_id
+employee_type                employment_type_id
+employeeType                 employment_type_id
+cost_center                  cost_center_id
+costCenter                   cost_center_id
+
+# --- Location ----------------------------------------------------------------
+office_locations             locations
+locationId                   location_id
+
+# --- Person details -------------------------------------------------------
+avatar_url                   photo_url
+avatarUrl                    photo_url
+photoUrl                     photo_url
+mobilePhone                  mobile_phone
+workPhone                    work_phone
+user_type                    person_type
+userType                     person_type
+contact_type                 person_type
+contactType                  person_type
+is_guest                     person_type = 'guest'
+isGuest                      person_type = 'guest'
+
+# --- Status, suspension, deletion, sign-in ----------------------------------
+disabled_at                  suspended_at
+disabled_reason              suspended_reason
+is_deleted                   deleted_at (deleted when it is set)
+isDeleted                    deleted_at (deleted when it is set)
+delete_reason                deleted_reason
+deleted_by_user_id           deleted_by
+restored_by_user_id          restored_by
+last_login                   last_sign_in_at
+last_login_at                last_sign_in_at
+lastLogin                    last_sign_in_at
+lastLoginAt                  last_sign_in_at
+portal_last_login            last_sign_in_at
+
+# --- Groups and rule-based groups -------------------------------------------
+access_groups                groups
+access_group_members         group_members
+access_group_id              group_id
+accessGroupId                group_id
+dynamic_groups               groups
+dynamic_group_members        group_members
+dynamic_group_rules          group_rules
+user_groups                  groups
+user_group_memberships       group_members
+refresh_interval             refresh_interval_minutes
+last_rule_evaluation         last_evaluated_at
+
+# --- Roles -------------------------------------------------------------------
+user_roles                   roles
+
+# --- Assets, connected apps, seats -----------------------------------------
+user_assets                  (removed: assets live in Aegis)
+oauth_apps                   connected_apps
+total_units                  seat_count
+consumed_units               seats_assigned
+available_units              seats_available
+totalUnits                   seat_count
+consumedUnits                seats_assigned
+availableUnits               seats_available
+
+# --- Audit log ---------------------------------------------------------------
+audit_logs                   audit_log
+security_audit_logs          audit_log
+activity_logs                audit_log
+audit_logs_unified           audit_log
+provider_audit_log           audit_log
+target_identifier            target_name
+old_values                   changes_before
+new_values                   changes_after
+
+# --- Audit action names (<thing>.<verb>, present tense) -----------------------
+auth.login                   auth.sign_in
+auth.logout                  auth.sign_out
+auth.mfa.challenge           auth.two_factor.challenge
+auth.mfa.disable             auth.two_factor.disable
+auth.mfa.enable              auth.two_factor.enable
+auth.mfa.setup               auth.two_factor.setup
+auth.mfa.verify              auth.two_factor.verify
+login_failed                 auth.sign_in.failure
+otp_sent                     auth.otp.send
+otp_verified                 auth.otp.verify
+password_changed             auth.password.change
+password_reset_completed     auth.password.reset
+api_key_created              api_key.create
+api_key_revoked              api_key.revoke
+api_key_rotated              api_key.rotate
+two_factor_challenged        auth.two_factor.challenge
+two_factor_setup_started     auth.two_factor.setup
+two_factor_disabled          auth.two_factor.disable
+two_factor_failed            auth.two_factor.failure
+passkey_added                auth.passkey.add
+passkey_removed              auth.passkey.remove
+passkey_failed               auth.passkey.failure
+
+# --- Two-factor --------------------------------------------------------------
+two_factor_secret            (removed: the sign-in library keeps it in two_factor.secret)
+
+# --- Feature flags -----------------------------------------------------------
+feature_registry             feature_flags (the registry itself lives in code)
+organization_feature_flags   feature_flags
+FeatureStatus                FeatureMaturity
+coming_soon                  (removed: maturity is stable, preview or experimental)
+
+# --- API keys and scopes -----------------------------------------------------
+is_revoked                   revoked_at (revoked when it is set)
+isRevoked                    revoked_at (revoked when it is set)
+read:users                   users:read
+write:users                  users:write
+read:groups                  groups:read
+write:groups                 groups:write
+read:organization            organization:read
+write:organization           organization:write
+read:audit                   audit:read
+read:training                training:read
+write:training               training:write
+mtp:offboard                 users:offboard
+
+# --- Telemetry ---------------------------------------------------------------
+HELIOS_TELEMETRY_ENABLED     TELEMETRY_USAGE_ENABLED
+HELIOS_TELEMETRY_URL         TELEMETRY_URL
+
+# --- MTP poll counts ---------------------------------------------------------
+user_count                   person_count or account_count
+active_user_count            person_count
+suspended_user_count         suspended_account_count
+
+# --- Older replacements (Terminology) ----------------------------------------
+tenant_id                    organization_id
+
+# --- Replaced, but too common to match as a word (reviewers check these) -----
+# state (address)            -> state_province
+# zip (address)              -> postal_code
+# address (one-line)         -> address_line1, address_line2
+# department (free text)     -> department_id
+# location (free text)       -> location_id
+# title (on a person)        -> job_title_id
+# job_titles.title           -> job_titles.name
+# phone (on a person)        -> work_phone
+# mobile (on a person)       -> mobile_phone
+# is_active (on a person)    -> status
+# status 'disabled'          -> 'suspended'
+# role 'manager'             -> 'people_editor'
+# user_roles.permissions     -> roles.capabilities
+# membership_type 'dynamic' / 'static' -> 'rule_based' / 'manual'
+# field_name (group rule)    -> field
+# entity_type / entity_id / entity_name (audit) -> target_type / target_id / target_name
+# success (audit)            -> outcome
+# "timestamp" (audit)        -> created_at
+# type (API key)             -> key_type
+# permissions (API key)      -> scopes
+# status (feature)           -> maturity; beta -> preview, alpha -> experimental
+# status 'suspended' (MTP client) -> 'paused'
+# twoFactor / twoFactorEnabled: sign-in library names. Map the library to two_factor / two_factor_enabled; its own API keeps them.

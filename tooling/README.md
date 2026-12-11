@@ -277,6 +277,21 @@ jobs:
 In `full` mode only the secret scan runs, over every commit reachable from every
 ref.
 
+## Shared vocabulary check
+
+`check-vocabulary.sh` fails when a tracked file uses a name that
+[VOCABULARY.md](../VOCABULARY.md) has replaced. The old names live in one
+place, `vocabulary/replaced-names.txt`.
+
+```sh
+sh tooling/check-vocabulary.sh --dir path/to/repo [--rev origin/main] [--summary]
+```
+
+It exits `0` when it finds nothing, `1` on hits, and `2` when it could not run.
+A product turns it on in CI with `with: { vocabulary: true }` on the hygiene
+workflow, once its rename pull request has landed. Quoting an old name on
+purpose? Put `vocabulary-allow` on the line.
+
 ## Detect drift across the organisation
 
 ```sh
