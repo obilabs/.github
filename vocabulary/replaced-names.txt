@@ -102,7 +102,7 @@ last_rule_evaluation         last_evaluated_at
 
 # --- Roles and permissions ---------------------------------------------------
 user_roles                   roles (+ role_permissions, account_roles)
-people_editor                the people:edit permission
+people_editor                the people:write permission
 hasCapability                hasPermission
 requireCapability            requirePermission
 CAPABILITIES                 PERMISSIONS
@@ -212,7 +212,7 @@ tenant_id                    organization_id
 # is_active (on a person or account) -> status
 # person types employee, guest, external, client
 #                                    -> staff / contact (+ company type)
-# role values manager, people_editor -> removed; people:edit permission
+# role values manager, people_editor -> removed; people:write permission
 # capabilities (on a role)           -> permissions
 # membership_type manual, static     -> assigned
 # field_name (group rule)            -> field

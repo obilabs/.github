@@ -56,7 +56,7 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 | Job title | What a person's job is called. Google and Microsoft 365 sync matches the text to an entry and creates one if it is missing | `job_titles` (`name`), `job_title_id` | `job_title_id`, `job_title_name` | Job title | free-text `job_title`, `title` on a person, `job_titles.title`, `jobTitle`, "Title" |
 | Employment type | Full-time, part-time, contractor and so on | `employment_types` (`name`), `employment_type_id` | `employment_type_id`, `employment_type_name` | Employment type | `employee_type` |
 | Cost center | The budget a person or department is charged to | `cost_centers` (`name`), `cost_center_id` | `cost_center_id`, `cost_center_name` | Cost center | free-text `cost_center` |
-| Location | A place, held as one tree: country, region, city, site | `locations` (`name`, `type`: `country`, `region`, `city`, `site`; `parent_id`). A site also has `address_line1`, `address_line2`, `postal_code` | `location_id`, `location_name` | Location | `office_locations`, free-text `location`, `state`, `state_province`, `zip`, "Office" |
+| Location | A place, held as one tree: country, region, city, site | `locations` (`name`, `type`: `country`, `region`, `city`, `site`; `parent_id`). A site also has `address_line1`, `address_line2`, `postal_code`. Organization and company addresses are a `location_id` pointing at a site, never their own address columns | `location_id`, `location_name` | Location | `office_locations`, free-text `location`, `state`, `state_province`, `zip`, "Office" |
 | Work phone, mobile phone | A person's phone numbers | `work_phone`, `mobile_phone` | `work_phone`, `mobile_phone` | Work phone, Mobile phone | `phone`, `mobile` on a person |
 | Photo | A person's picture | `photo_url` | `photo_url` | Photo | `avatar_url` |
 | Employee ID, start and end date | HR identifiers and dates | `employee_id`, `start_date`, `end_date` | same | Employee ID, Start date, End date | (already shared) |
@@ -68,7 +68,7 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 | Group rule | One condition of a dynamic group | `group_rules` (`field`, `operator`, `value`) | same | Rule | `dynamic_group_rules`, `field_name` |
 | Role | A named set of permissions. An admin grants it; it is never self-served | `roles` (`name`, `is_built_in`), `role_permissions` (`role_id`, `permission`), `account_roles` (`account_id`, `role_id`) | `role_id`, `permissions` | Role | `user_roles`, `user_roles.permissions`, `role` text on a person, "capabilities" |
 | Built-in roles | The roles every install starts with. Admins add custom roles | `owner`, `admin`, `technician`, `reader`, `member` | same | Owner, Admin, Technician, Reader, Member | `manager` and `people_editor` roles, "System Admin", "End user" |
-| Permission | One thing a role allows. Shared names where the idea is shared | `<thing>:<verb>` (e.g. `people:edit`, `groups:edit`, `settings:edit`). One list per product | `permissions` | Permissions | capability names (`triage`, `user_management`, …), `hasCapability`, `requireCapability` |
+| Permission | One thing a role or an API key allows. Role permissions and API key scopes are the same list, with the verbs `read`, `write`, `delete`. Shared names where the idea is shared | `<thing>:<verb>` (e.g. `people:read`, `people:write`, `groups:write`, `settings:write`); `admin:full` the one wildcard. One list per product | `permissions` (role), `scopes` (key): same names | Permissions | capability names (`triage`, `user_management`, …), `hasCapability`, `requireCapability`; the verbs `edit`, `manage`, `view`; `read:users`-style names |
 | Asset | A device or piece of hardware the organization tracks. Aegis owns assets | `assets`, `asset_id` | `asset_id` | Assets | Helios `assets`, `user_assets` |
 | Service | Software or a service the organization runs or pays for | `services`, `service_id` | `service_id` | Services | "Applications" for a service |
 | Connected app | A third-party app that people have granted access to their accounts | `connected_apps` | `connected_app_id` | Connected apps | `oauth_apps`, "OAuth apps" |
@@ -87,7 +87,7 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 | Scope | What an API key may do | `<thing>:<verb>` (`people:read`, `groups:write`, `people:offboard`). `admin:full` is the one wildcard, and only an admin can set it | same | (shown as written) | `read:users`, `write:groups`, `mtp:offboard` and the other `verb:thing` forms |
 | Telemetry | What an install sends home | env `TELEMETRY_ENABLED` (off turns everything off), `TELEMETRY_USAGE_ENABLED` (opt-in usage report), `TELEMETRY_URL`; `telemetry_settings.enabled` | `telemetry_enabled` | Telemetry | `HELIOS_TELEMETRY_ENABLED`, `HELIOS_TELEMETRY_URL` |
 | Person count | People who are not deleted (MTP poll) | (computed) | `person_count` | People | `user_count`, `active_user_count` |
-| Account count | Accounts that are not deleted (MTP poll) | (computed) | `account_count`, `suspended_account_count` | Accounts | `user_count`, `suspended_user_count` |
+| Account count | Sign-ins to that product that are not deleted (MTP poll). For Helios: Helios sign-ins only, never the Google or Microsoft 365 accounts it manages | (computed) | `account_count`, `suspended_account_count` | Accounts | `user_count`, `suspended_user_count` |
 | Paused client | An install MTP has stopped polling | MTP `clients.status = 'paused'` | `status` | Paused | `suspended` for a client |
 
 ## Not settled yet
@@ -95,14 +95,6 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 - **Licence tables.** A purchased licence (Aegis) and a licence synced from
   Microsoft (Helios) share the screen word and the seat fields. One table, or
   two?
-- **Which Helios accounts `account_count` counts.** Helios manages Google and
-  Microsoft 365 sign-ins as well as its own. Does an account in the count mean
-  any of those, or only a Helios sign-in?
-- **Scopes and permissions: one list or two?** A role permission such as
-  `people:edit` and an API key scope such as `people:write` use different
-  verbs for the same right. One list with one set of verbs would be simpler.
-- **Organization and company addresses.** Should they keep their own address
-  columns, or point at a site in the location tree?
 
 ## The check
 
