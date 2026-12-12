@@ -187,6 +187,9 @@ read:audit                   audit:read
 read:training                training:read
 write:training               training:write
 mtp:offboard                 people:offboard
+mtp:poll                     mtp:read
+ai:chat                      ai:write
+write:training-completions   training:write
 
 # --- Telemetry ---------------------------------------------------------------
 HELIOS_TELEMETRY_ENABLED     TELEMETRY_USAGE_ENABLED
