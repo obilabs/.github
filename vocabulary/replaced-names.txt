@@ -227,3 +227,7 @@ tenant_id                    organization_id
 # type, permissions (API key)        -> key_type, scopes
 # status, beta, alpha (feature)      -> maturity, preview, experimental
 # status 'suspended' (MTP client)    -> 'paused'
+
+# licences (2026-12-12)
+service_licenses             licenses (Aegis)
+ms_licenses                  platform_licenses (Helios)
