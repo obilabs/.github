@@ -72,7 +72,10 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 | Asset | A device or piece of hardware the organization tracks. Aegis owns assets | `assets`, `asset_id` | `asset_id` | Assets | Helios `assets`, `user_assets` |
 | Service | Software or a service the organization runs or pays for | `services`, `service_id` | `service_id` | Services | "Applications" for a service |
 | Connected app | A third-party app that people have granted access to their accounts | `connected_apps` | `connected_app_id` | Connected apps | `oauth_apps`, "OAuth apps" |
-| License | Something paid for that comes with seats | `*_licenses` (see *Not settled yet*) | `license_id` | Licenses | (none) |
+| License (Aegis) | Something the organization pays for, entered by a person (the paperwork view), under a service | `licenses` (`service_id`, `name` = the vendor's plan name, cost, `currency_code`, `billing_period`, `renews_on`, `seat_limit`, `seat_count`, `seat_unit`, `assigned_to`, `source`, `external_id`, `last_synced_at`) | `license_id` | Licenses | `service_licenses` |
+| Platform license (Helios) | A license Google Workspace or Microsoft 365 reports for the tenant (the tenant view). Filled by sync only | `platform_licenses` (`source`: `google_workspace`, `microsoft_365`; `external_id` = the vendor's product ID; seat fields; `last_synced_at`) | `platform_license_id` | Platform licenses | `ms_licenses`, Google licences read live and not stored |
+| Seat unit | What one seat counts. The vendor's own words stay data, never column names | `seat_unit`: `seat` (default), `device`, `employee`, … | `seat_unit` | (the unit word) | (none) |
+| Source | Where a row came from: entered by hand or filled by an integration. On licenses and on seat links | `source`: `manual` (default) or the integration's name; `external_id`, `last_synced_at` | same | "from <integration>, synced <time>" | (none) |
 | Seats | How many a license allows and how many are used | `seat_count`, `seats_assigned`, `seats_available` | same | Seats, Assigned, Available | `total_units`, `consumed_units`, `available_units` |
 | Audit log | The append-only record of who did what | `audit_logs` (one table per product) | `audit_logs` entries | Audit log | `audit_log`, `security_audit_logs`, `activity_logs`, `audit_logs_unified`, `provider_audit_log` |
 | Audit entry fields | What each audit entry records | `actor_type`, `actor_id`, `actor_email`, `actor_ip`, `action`, `action_category`, `target_type`, `target_id`, `target_name`, `changes_before`, `changes_after`, `outcome` (`success`, `failure`, `partial`, `blocked`), `created_at`, `previous_hash`, `record_hash` | same | Actor, Action, Target, Before, After, Outcome | `entity_type`, `entity_id`, `entity_name`, `target_identifier`, `old_values`, `new_values`, `success` |
@@ -92,9 +95,29 @@ API. Plain English wins. Foreign keys are `<thing>_id`.
 
 ## Not settled yet
 
-- **Licence tables.** A purchased licence (Aegis) and a licence synced from
-  Microsoft (Helios) share the screen word and the seat fields. One table, or
-  two?
+Nothing open.
+
+## Licences (decided 2026-12-12)
+
+- **Two ideas, two tables, not in the shared core.** Aegis keeps what the
+  organization pays for (`licenses`); Helios keeps what Google and Microsoft
+  report (`platform_licenses`). Neither product holds the other's kind, so
+  nothing is stored twice. MTP shows both side by side through each product's
+  API. Aegis does not import from Microsoft or Google itself; if it ever wants
+  those numbers it asks Helios.
+- **Sync rule.** A sync only changes rows and seat links it created
+  (`source` = that integration). It never deletes or overwrites what a person
+  entered (cost, renewal, notes, seats given by hand). Fields a sync fills are
+  read-only on screen.
+- **Seat types** (Figma Full / Dev / Collab, HubSpot Core / Sales / View-only,
+  Azure DevOps Basic / Stakeholder) are separate licenses under one service; a
+  free type has cost 0 and unlimited seats.
+- **Not seats, added later when an integration needs them:** usage (an amount,
+  unit and period against a license: DocuSign envelopes, build minutes, AI
+  credits, cloud spend) and optional included free seats. Concurrent licenses
+  would be a fourth `seat_limit` kind.
+- **Cloud platforms** (Azure, AWS, Google Cloud) are services with access
+  requests and approvals, not licenses; their spend is usage.
 
 ## The check
 
