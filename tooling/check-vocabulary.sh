@@ -15,6 +15,12 @@
 # Skipped: Markdown, docs/, CHANGELOG*, UPGRADING*, archived migrations, the
 # vocabulary files themselves, and any line carrying `vocabulary-allow`.
 #
+# Recorded vendor data (a saved Google or Microsoft reply) keeps the vendor's
+# own field names and, being JSON, cannot carry the marker. A repository lists
+# such paths in `.vocabulary-ignore` at its root: one git glob per line, `#`
+# for comments. Each pattern must name a directory or file below the root; a
+# pattern that would skip the whole repository is refused.
+#
 # Exit: 0 no hits, 1 hits found, 2 could not run.
 set -eu
 
@@ -46,6 +52,29 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 : >"$tmp/counts"
 : >"$tmp/hits"
 
+# The repository's own skip list, read from the same place as the files.
+: >"$tmp/ignore"
+if [ -n "$rev" ]; then
+  git -C "$dir" show "$rev:.vocabulary-ignore" >"$tmp/ignore" 2>/dev/null || : >"$tmp/ignore"
+else
+  top=$(git -C "$dir" rev-parse --show-toplevel)
+  [ -f "$top/.vocabulary-ignore" ] && cat "$top/.vocabulary-ignore" >"$tmp/ignore"
+fi
+ignored=0
+set --
+while IFS= read -r pat || [ -n "$pat" ]; do
+  pat=$(printf '%s' "$pat" | sed 's/\r$//; s/^[[:space:]]*//; s/[[:space:]]*$//')
+  case $pat in '' | '#'*) continue ;; esac
+  case $pat in
+    *[[:space:]]* | :* | /* | *..* | '*' | '**' | '**/*' | '*/**' | '**/**')
+      echo "check-vocabulary: .vocabulary-ignore: refusing pattern '$pat'" >&2
+      exit 2
+      ;;
+  esac
+  set -- "$@" ":(exclude,glob)$pat"
+  ignored=$((ignored + 1))
+done <"$tmp/ignore"
+
 names=0
 # Each entry: old name, then the replacement text (the rest of the line).
 while IFS= read -r line || [ -n "$line" ]; do
@@ -66,6 +95,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     ':(exclude,glob)**/UPGRADING*' \
     ':(exclude,glob)**/archived_migrations/**' \
     ':(exclude,glob)vocabulary/**' \
+    "$@" \
     >"$tmp/raw" 2>"$tmp/err" || rc=$?
   # git grep: 0 = matches, 1 = none, anything else = it failed.
   if [ "$rc" -gt 1 ]; then
@@ -91,6 +121,8 @@ while IFS= read -r line || [ -n "$line" ]; do
 done <"$list"
 
 [ "$names" -gt 0 ] || { echo "check-vocabulary: no names in $list" >&2; exit 2; }
+
+[ "$ignored" -eq 0 ] || echo "Skipped by .vocabulary-ignore: $ignored pattern(s)."
 
 if [ ! -s "$tmp/counts" ]; then
   echo "Vocabulary: no replaced names in use ($names names checked)."

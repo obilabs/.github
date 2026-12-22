@@ -95,6 +95,33 @@ jobs:
           sh tooling/check-vocabulary.sh --dir "$root/r"
           got=0; sh tooling/check-vocabulary.sh --dir "$root/r" --bogus >/dev/null 2>&1 || got=$?
           [ "$got" -eq 2 ] || { echo "FAIL unknown argument should exit 2, got $got"; exit 1; }
+          # A repository's own skip list for recorded vendor data.
+          rm "$root/r/a.sql"
+          mkdir -p "$root/r/fixtures/graph" "$root/r/src"
+          printf '{"jobTitle": "Nurse"}\n' >"$root/r/fixtures/graph/users.json"  # vocabulary-allow
+          printf '{"jobTitle": "Nurse"}\n' >"$root/r/src/users.json"  # vocabulary-allow
+          git -C "$root/r" add .
+          rc=0; out=$(GITHUB_ACTIONS= sh tooling/check-vocabulary.sh --dir "$root/r" 2>&1) || rc=$?
+          echo "$out" | grep -q 'Total: 2 hits' || { echo "FAIL want 2 hits before the skip list"; exit 1; }
+          printf '# recorded Microsoft replies\nfixtures/graph/**\n' >"$root/r/.vocabulary-ignore"
+          git -C "$root/r" add .
+          rc=0; out=$(GITHUB_ACTIONS= sh tooling/check-vocabulary.sh --dir "$root/r" 2>&1) || rc=$?
+          echo "$out"
+          [ "$rc" -eq 1 ] || { echo "FAIL the file outside the skip list must still fail, got $rc"; exit 1; }
+          echo "$out" | grep -q 'Total: 1 hits' || { echo "FAIL skip list did not skip exactly the listed path"; exit 1; }
+          echo "$out" | grep -q "src/users.json:1: 'jobTitle'" || { echo "FAIL wrong file reported"; exit 1; }  # vocabulary-allow
+          echo "$out" | grep -q 'Skipped by .vocabulary-ignore: 1 pattern' || { echo "FAIL skip list not announced"; exit 1; }
+          # The same list is read from a commit when --rev is used.
+          git -C "$root/r" -c user.name=t -c user.email=t@example.invalid commit -q -m fixtures
+          rm "$root/r/.vocabulary-ignore"
+          rc=0; out=$(GITHUB_ACTIONS= sh tooling/check-vocabulary.sh --dir "$root/r" --rev HEAD 2>&1) || rc=$?
+          echo "$out" | grep -q 'Total: 1 hits' || { echo "FAIL --rev did not read the committed skip list"; exit 1; }
+          # A pattern that would skip everything is refused.
+          for bad in '**' '*' '**/*' '../x/**' '/abs/**' ':(top)src'; do
+            printf '%s\n' "$bad" >"$root/r/.vocabulary-ignore"
+            got=0; sh tooling/check-vocabulary.sh --dir "$root/r" >/dev/null 2>&1 || got=$?
+            [ "$got" -eq 2 ] || { echo "FAIL pattern '$bad' should exit 2, got $got"; exit 1; }
+          done
           echo "All vocabulary cases behaved."
 
   new-repo-dry-run:
