@@ -25,8 +25,8 @@ user_type                    person_type
 userType                     person_type
 contact_type                 person_type
 contactType                  person_type
-is_guest                     person_type = 'contact'
-isGuest                      person_type = 'contact'
+is_guest                     platform_accounts.is_guest_account (the account); has_guest_account (the person); person_type = 'contact'
+isGuest                      is_guest_account (the account); has_guest_account (the person); person_type = 'contact'
 
 # --- Reports to (the person's manager) --------------------------------------
 reporting_manager_id         reports_to_id
